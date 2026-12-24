@@ -1,22 +1,19 @@
-// Tema 6.3: la compra del Tema 5 reorganizada; mismas dos aserciones.
+// Tema 5.4: prueba generada con IA, revisada y corregida.
 const { test, expect } = require('@playwright/test');
-const { LoginPage } = require('../pages/LoginPage');
-const { InventoryPage } = require('../pages/InventoryPage');
-const { CartPage } = require('../pages/CartPage');
-const { CheckoutPage } = require('../pages/CheckoutPage');
 
 test('compra completa de la mochila', async ({ page }) => {
-  const login = new LoginPage(page);
-  const catalogo = new InventoryPage(page);
-  const carrito = new CartPage(page);
-  const pago = new CheckoutPage(page);
-  await login.abrir();
-  await login.entrar('standard_user', 'secret_sauce');
-  await catalogo.agregarMochila();
-  await catalogo.abrirCarrito();
-  await carrito.irAPagar();
-  await pago.completarDatos('Ana', 'Prueba', '170150');
-  await expect(pago.total).toHaveText('Total: $32.39');
-  await pago.finalizar();
-  await expect(pago.mensajeFinal).toHaveText('Thank you for your order!');
+  await page.goto('/');
+  await page.locator('[data-test="username"]').fill('standard_user');
+  await page.locator('[data-test="password"]').fill('secret_sauce');
+  await page.locator('[data-test="login-button"]').click();
+  await page.locator('[data-test="add-to-cart-sauce-labs-backpack"]').click();
+  await page.locator('[data-test="shopping-cart-link"]').click();
+  await page.locator('[data-test="checkout"]').click();
+  await page.locator('[data-test="firstName"]').fill('Ana');
+  await page.locator('[data-test="lastName"]').fill('Prueba');
+  await page.locator('[data-test="postalCode"]').fill('170150');
+  await page.locator('[data-test="continue"]').click();
+  await expect(page.locator('[data-test="total-label"]')).toHaveText('Total: $32.39');
+  await page.locator('[data-test="finish"]').click();
+  await expect(page.locator('[data-test="complete-header"]')).toHaveText('Thank you for your order!');
 });
